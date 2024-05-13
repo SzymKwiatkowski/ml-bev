@@ -1,27 +1,30 @@
-"""Implementation of lightning module"""
 import torch.linalg
 from lightning import pytorch as pl
 import torchmetrics
 
-from models.model_selection import ModelSelection
+from nets.segnet import Segnet
 
 
-# pylint: disable=W0221
 class Model(pl.LightningModule):
-    """Class implementation of lightning module"""
     def __init__(self,
                  lr: float,
                  lr_patience: int,
                  lr_factor: float,
-                 n_classes: int):
+                 weight_decay: float,
+                 num_steps: int,
+                 eps,
+                 model: str = 'controller'):
         super().__init__()
 
         self.save_hyperparameters()
 
         self.lr = lr
+        self.weight_decay = weight_decay
+        self.num_steps = num_steps
+        self.eps = eps
         self.lr_factor = lr_factor
         self.lr_patience = lr_patience
-        model = ModelSelection.resnet50_torchvision(n_classes, pretrained=True)
+        model = Segnet
         self.network = model()
 
         metrics = torchmetrics.MetricCollection([
@@ -38,7 +41,7 @@ class Model(pl.LightningModule):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.network(x)
 
-    def training_step(self, batch, _batch_idx):
+    def training_step(self, batch, batch_idx):
         x, y = batch
         x = x.squeeze(0)
         y = y.squeeze(0)
@@ -48,7 +51,7 @@ class Model(pl.LightningModule):
         self.log_dict(self.train_metrics)
         return loss
 
-    def validation_step(self, batch, _batch_idx) -> None:
+    def validation_step(self, batch, batch_idx) -> None:
         inputs, labels = batch
         outputs = self(inputs)
         loss = self.loss_function(outputs, labels)
@@ -58,7 +61,7 @@ class Model(pl.LightningModule):
         self.log('val_loss', loss, prog_bar=True)
         self.log_dict(self.val_metrics)
 
-    def test_step(self, batch, _batch_idx):
+    def test_step(self, batch, batch_idx):
         inputs, labels = batch
         outputs = self(inputs)
         loss = self.loss_function(outputs, labels)
@@ -69,18 +72,10 @@ class Model(pl.LightningModule):
         self.log_dict(self.test_metrics)
 
     def configure_optimizers(self):
-        optimizer = torch.optim.AdamW(
-            self.parameters(),
-            betas=(0.91, 0.9999),
-            lr=self.lr,
-            weight_decay=0.1,
-            amsgrad=True
-        )
-        scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-            optimizer,
-            patience=self.lr_patience,
-            factor=self.lr_factor
-        )
+        optimizer = torch.optim.AdamW(self.parameters(), lr=self.lr, weight_decay=self.weight_decay, eps=self.eps)
+
+        scheduler = torch.optim.lr_scheduler.OneCycleLR(optimizer, self.lr, self.num_steps + 100,
+                                                        pct_start=0.05, cycle_momentum=False, anneal_strategy='linear')
 
         return {
             'optimizer': optimizer,

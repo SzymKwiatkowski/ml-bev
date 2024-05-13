@@ -6,13 +6,22 @@ Create conda environment via:
 conda create --name ml python=3.8 -y
 ```
 
+```bash
+source activate ml
+```
+
 Then install dependencies:
 ```bash
-conda install pytorch torchvision torchaudio pytorch-cuda=12.1 -c pytorch -c nvidia # Only for cuda 12.1 support for different check pytorch
+conda install pytorch torchvision torchaudio pytorch-cuda=12.1 lightning -c conda-forge -c pytorch -c nvidia # Only for cuda 12.1 support for different check pytorch
 ```
 as well as lightning
 ```bash
 conda install lightning -c conda-forge
+```
+
+Afterwards install remaining dependencies
+```bash
+pip install tensorboardX nuscenes-devkit efficientnet_pytorch scikit-learn scikit-image matplotlib
 ```
 
 ## Config

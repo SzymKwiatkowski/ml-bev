@@ -1,5 +1,20 @@
 # ZPO Project
 
+# Environment
+Create conda environment via:
+```bash
+conda create --name ml python=3.8 -y
+```
+
+Then install dependencies:
+```bash
+conda install pytorch torchvision torchaudio pytorch-cuda=12.1 -c pytorch -c nvidia # Only for cuda 12.1 support for different check pytorch
+```
+as well as lightning
+```bash
+conda install lightning -c conda-forge
+```
+
 ## Config
 Using template files provided and changing data to corresponding data you can use repository.
 

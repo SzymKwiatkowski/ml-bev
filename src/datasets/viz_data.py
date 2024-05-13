@@ -2,20 +2,21 @@ import torch
 import utils
 import numpy as np
 
-from datasets.nusc_data import NuscData
+from datasets.nuscenes_dataset import NuscenesData
+import utils.vox
 
-
-class VizData(NuscData):
+class VizData(NuscenesData):
     def __init__(self, *args, **kwargs):
         super(VizData, self).__init__(*args, **kwargs)
 
         Z, Y, X = self.res_3d
-        self.vox_util = utils.vox.Vox_util(
+        self.vox_util = utils.vox.VoxUtil(
             Z, Y, X,
-            scene_centroid=torch.from_numpy(self.centroid).float().cuda(),
+            scene_centroid=torch.from_numpy(self.centroid).float(),
             bounds=self.bounds,
             assert_cube=False)
         self.Z, self.Y, self.X = Z, Y, X
+        self.is_lyft = False
 
     def get_single_item(self, index, cams, refcam_id=None):
         # print('index %d; cam_id' % index, cam_id)

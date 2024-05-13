@@ -14,7 +14,7 @@ data/
 
 # Neptune
 .neptune/
-zpo_project/lightning_logs
+lightning_logs
 
 # C extensions
 *.so

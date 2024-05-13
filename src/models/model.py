@@ -13,7 +13,16 @@ class Model(pl.LightningModule):
                  weight_decay: float,
                  num_steps: int,
                  eps,
-                 model: str = 'controller'):
+                 X,
+                 Y,
+                 Z,
+                 vox_util,
+                 use_radar,
+                 use_lidar,
+                 use_metaradar,
+                 do_rgbcompress,
+                 encoder_type,
+                 rand_flip):
         super().__init__()
 
         self.save_hyperparameters()
@@ -24,8 +33,19 @@ class Model(pl.LightningModule):
         self.eps = eps
         self.lr_factor = lr_factor
         self.lr_patience = lr_patience
-        model = Segnet
-        self.network = model()
+        self.network = Segnet(
+            X=X,
+            Y=Y,
+            Z=Z,
+            vox_util=vox_util,
+            use_radar=use_radar,
+            use_lidar=use_lidar,
+            use_metaradar=use_metaradar,
+            do_rgbcompress=do_rgbcompress,
+            rand_flip=rand_flip,
+            latent_dim=128,
+            encoder_type=encoder_type,
+        )
 
         metrics = torchmetrics.MetricCollection([
             torchmetrics.MeanAbsoluteError(),

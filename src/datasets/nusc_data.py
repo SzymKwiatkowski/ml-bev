@@ -1,5 +1,4 @@
 import torch
-from lyft_dataset_sdk.lyftdataset import LyftDataset
 
 class NuscData(torch.utils.data.Dataset):
     def __init__(self, nusc, is_train, data_aug_conf, centroid=None, bounds=None, res_3d=None, nsweeps=1, seqlen=1,
@@ -18,13 +17,13 @@ class NuscData(torch.utils.data.Dataset):
         self.seqlen = seqlen
         self.refcam_id = refcam_id
 
-        self.is_lyft = isinstance(nusc, LyftDataset)
+        # self.is_lyft = isinstance(nusc, LyftDataset)
 
-        if self.is_lyft:
-            self.dataroot = self.nusc.data_path
-        else:
-            self.dataroot = self.nusc.dataroot
-
+        # if self.is_lyft:
+        #     self.dataroot = self.nusc.data_path
+        # else:
+        #     self.dataroot = self.nusc.dataroot
+        self.dataroot = self.nusc.dataroot
         self.scenes = self.get_scenes()
 
         # print('applying hack to use just first scene')

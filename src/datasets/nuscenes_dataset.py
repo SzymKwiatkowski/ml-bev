@@ -1,7 +1,18 @@
+import os
+import numpy as np
+from PIL import Image
+
 import torch
+from pyquaternion import Quaternion
 from torch.utils.data import Dataset
-from lyft_dataset_sdk.lyftdataset import LyftDataset
-from utils.dataset_utils import *
+import cv2
+
+from utils.dataset_utils import gen_dx_bx, TRAIN_LYFT_INDICES, VAL_LYFT_INDICES, \
+    create_splits_scenes, img_transform, totorch_img, get_lidar_data, get_radar_data, \
+        Box, convert_egopose_to_matrix_numpy
+import utils.geom
+import utils.py
+
 
 class NuscenesData(Dataset):
     def __init__(self, nusc, is_train, data_aug_conf, centroid=None, bounds=None, res_3d=None, nsweeps=1, seqlen=1,
@@ -17,16 +28,18 @@ class NuscenesData(Dataset):
         self.bounds = bounds
         self.centroid = centroid
 
+        self.discard_invisible = False
+
         self.seqlen = seqlen
         self.refcam_id = refcam_id
 
-        self.is_lyft = isinstance(nusc, LyftDataset)
+        self.is_lyft = False
 
         if self.is_lyft:
             self.dataroot = self.nusc.data_path
         else:
             self.dataroot = self.nusc.dataroot
-
+        # self.dataroot = self.nusc.dataroot
         self.scenes = self.get_scenes()
 
         # print('applying hack to use just first scene')
@@ -252,7 +265,7 @@ class NuscenesData(Dataset):
                 # NuScenes filter
                 if 'vehicle' not in inst['category_name']:
                     continue
-                if discard_invisible and int(inst['visibility_token']) == 1:
+                if self.discard_invisible and int(inst['visibility_token']) == 1:
                     # filter invisible vehicles
                     continue
             else:
